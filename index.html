@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#000000" />
+  <title>CLIPPER</title>
+  <style>
+    :root {
+      --bg: #000;
+      --card: #1c1c1e;
+      --card2: #2c2c2e;
+      --text: #f5f5f7;
+      --muted: #8e8e93;
+      --accent: #0a84ff;
+      --danger: #ff453a;
+      --success: #30d158;
+      --radius: 12px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+    body {
+      padding: calc(16px + var(--safe-top)) 16px calc(24px + var(--safe-bottom));
+      max-width: 430px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .card h2 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:active { opacity: 0.7; }
+    .btn:disabled { opacity: 0.4; pointer-events: none; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: var(--card2); color: var(--text); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-success { background: var(--success); color: #000; }
+    .btn-sm { min-height: 40px; font-size: 14px; padding: 8px 12px; width: auto; display: inline-flex; }
+    .file-info {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .file-info strong { color: var(--text); font-weight: 500; }
+    .preview-box {
+      margin-top: 12px;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+      aspect-ratio: 9/16;
+      max-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .preview-box video, .preview-box canvas {
+      max-width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 15px;
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-value { color: var(--muted); font-size: 14px; }
+    input[type="range"] {
+      width: 100%;
+      margin-top: 8px;
+      accent-color: var(--accent);
+    }
+    label.range-label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+    #progressSection, #resultsSection { display: none; }
+    .progress-bar-wrap {
+      height: 6px;
+      background: var(--card2);
+      border-radius: 3px;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 3px;
+      transition: width 0.25s ease;
+    }
+    .status-text {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .result-item {
+      background: var(--card2);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+    .result-item .meta {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 4px 0 10px;
+    }
+    .hidden-input { display: none; }
+    .warn {
+      background: rgba(255, 69, 58, 0.15);
+      color: #ff6961;
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    .info {
+      background: rgba(10, 132, 255, 0.12);
+      color: #64b5ff;
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    .log {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      max-height: 120px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      margin-top: 10px;
+      background: #111;
+      padding: 8px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+  <h1>CLIPPER</h1>
+  <p class="subtitle">Нарезка видео + рекламный баннер<br>Локально на устройстве</p>
+
+  <div class="warn" id="compatInfo">
+    Важно: локальный файл (file://) на iPhone часто блокирует FFmpeg («The operation is insecure»).
+    Нужно открыть страницу по HTTPS. Самый простой способ — загрузить этот index.html на любой бесплатный хостинг
+    (GitHub Pages, Netlify Drop, Cloudflare Pages) и открыть ссылку в Safari/Yandex.
+  </div>
+
+  <!-- Основное видео -->
+  <div class="card">
+    <h2>1. Основное видео</h2>
+    <input type="file" id="mainVideoInput" class="hidden-input" accept="video/mp4,video/quicktime,video/*" />
+    <button class="btn btn-secondary" id="btnMainVideo" type="button">Выбрать видео (MP4 / MOV)</button>
+    <div class="file-info" id="mainVideoInfo"></div>
+  </div>
+
+  <!-- Рекламный баннер -->
+  <div class="card">
+    <h2>2. Рекламный баннер (зелёный фон)</h2>
+    <input type="file" id="bannerInput" class="hidden-input" accept="video/mp4,video/*" />
+    <button class="btn btn-secondary" id="btnBanner" type="button">Выбрать MP4-баннер</button>
+    <div class="file-info" id="bannerInfo"></div>
+    <div class="preview-box" id="bannerPreviewWrap" style="display:none;">
+      <video id="bannerPreview" muted playsinline loop></video>
+    </div>
+  </div>
+
+  <!-- Настройки -->
+  <div class="card">
+    <h2>3. Настройки</h2>
+    <div class="setting-row">
+      <span>Длина фрагмента</span>
+      <span class="setting-value">2 мин</span>
+    </div>
+    <div class="setting-row">
+      <span>Позиция вставки</span>
+      <span class="setting-value">1 мин</span>
+    </div>
+    <div class="setting-row">
+      <span>Масштаб баннера</span>
+      <span class="setting-value">Исходный</span>
+    </div>
+    <div class="setting-row">
+      <span>Chroma Key</span>
+      <span class="setting-value">Включён</span>
+    </div>
+    <label class="range-label">Допуск зелёного: <span id="ckSimilarityVal">0.15</span></label>
+    <input type="range" id="ckSimilarity" min="0.05" max="0.4" step="0.01" value="0.15" />
+    <label class="range-label">Сглаживание краёв: <span id="ckBlendVal">0.08</span></label>
+    <input type="range" id="ckBlend" min="0" max="0.3" step="0.01" value="0.08" />
+  </div>
+
+  <!-- Оценка -->
+  <div class="card">
+    <h2>4. Оценка</h2>
+    <div class="file-info" id="estimateInfo">Загрузите основное видео</div>
+  </div>
+
+  <button class="btn btn-primary" id="btnStart" type="button" disabled style="margin-bottom:16px;">
+    НАЧАТЬ ОБРАБОТКУ
+  </button>
+
+  <!-- Прогресс -->
+  <div class="card" id="progressSection">
+    <h2>Обработка</h2>
+    <div class="status-text" id="progressStatus">Подготовка…</div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="status-text" id="progressDetail"></div>
+    <button class="btn btn-danger" id="btnStop" type="button" style="margin-top:12px;">Остановить</button>
+    <div class="log" id="logBox"></div>
+  </div>
+
+  <!-- Результаты -->
+  <div class="card" id="resultsSection">
+    <h2>Готовые фрагменты</h2>
+    <div id="resultsList"></div>
+    <button class="btn btn-success" id="btnDownloadAll" type="button" style="margin-top:12px; display:none;">
+      СКАЧАТЬ ВСЁ (по очереди)
+    </button>
+  </div>
+
+  <script type="module">
+    /**
+     * CLIPPER — single-file mobile HTML video editor
+     * Uses single-thread FFmpeg WASM (no SharedArrayBuffer / COOP-COEP)
+     * Designed for iPhone Safari & Yandex Browser local context
+     */
+
+    // ---------- State ----------
+    const state = {
+      mainFile: null,
+      mainMeta: null,
+      bannerFile: null,
+      bannerMeta: null,
+      ffmpeg: null,
+      ffmpegLoaded: false,
+      processing: false,
+      stopRequested: false,
+      results: [], // { name, blob, duration, size }
+    };
+
+    const FRAGMENT_SEC = 120;
+    const INSERT_AT_SEC = 60;
+
+    // ---------- DOM ----------
+    const $ = (id) => document.getElementById(id);
+    const compatInfo = $('compatInfo');
+    const mainVideoInput = $('mainVideoInput');
+    const bannerInput = $('bannerInput');
+    const btnMainVideo = $('btnMainVideo');
+    const btnBanner = $('btnBanner');
+    const mainVideoInfo = $('mainVideoInfo');
+    const bannerInfo = $('bannerInfo');
+    const bannerPreview = $('bannerPreview');
+    const bannerPreviewWrap = $('bannerPreviewWrap');
+    const estimateInfo = $('estimateInfo');
+    const btnStart = $('btnStart');
+    const progressSection = $('progressSection');
+    const progressStatus = $('progressStatus');
+    const progressBar = $('progressBar');
+    const progressDetail = $('progressDetail');
+    const btnStop = $('btnStop');
+    const logBox = $('logBox');
+    const resultsSection = $('resultsSection');
+    const resultsList = $('resultsList');
+    const btnDownloadAll = $('btnDownloadAll');
+    const ckSimilarity = $('ckSimilarity');
+    const ckBlend = $('ckBlend');
+    const ckSimilarityVal = $('ckSimilarityVal');
+    const ckBlendVal = $('ckBlendVal');
+
+    ckSimilarity.addEventListener('input', () => { ckSimilarityVal.textContent = ckSimilarity.value; });
+    ckBlend.addEventListener('input', () => { ckBlendVal.textContent = ckBlend.value; });
+
+    // ---------- Utils ----------
+    function log(msg) {
+      const t = new Date().toLocaleTimeString('ru-RU');
+      logBox.textContent += `[${t}] ${msg}\n`;
+      logBox.scrollTop = logBox.scrollHeight;
+      console.log(msg);
+    }
+
+    function formatBytes(n) {
+      if (n < 1024) return n + ' B';
+      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+      return (n / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '—';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function getVideoMeta(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const video = document.createElement('video');
+        video.preload = 'metadata';
+        video.muted = true;
+        video.playsInline = true;
+        video.onloadedmetadata = () => {
+          const meta = {
+            duration: video.duration,
+            width: video.videoWidth,
+            height: video.videoHeight,
+          };
+          URL.revokeObjectURL(url);
+          resolve(meta);
+        };
+        video.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error('Не удалось прочитать метаданные видео'));
+        };
+        video.src = url;
+      });
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1500);
+    }
+
+    // ---------- FFmpeg load (single-thread, HTTPS-friendly) ----------
+    function isInsecureContext() {
+      const proto = location.protocol || '';
+      const href = location.href || '';
+      return proto === 'file:' ||
+        href.startsWith('file:') ||
+        href.startsWith('yandexbrowser-local:') ||
+        href.startsWith('chrome-extension:') ||
+        (typeof isSecureContext !== 'undefined' && !isSecureContext && proto !== 'https:');
+    }
+
+    async function loadFFmpeg() {
+      if (isInsecureContext()) {
+        compatInfo.className = 'warn';
+        compatInfo.innerHTML =
+          '<strong>Контекст небезопасный (локальный файл).</strong><br>' +
+          'iOS/Yandex блокирует Blob URL и Worker → ошибка «The operation is insecure».<br><br>' +
+          '<strong>Что сделать:</strong><br>' +
+          '1. Зайдите на <b>https://app.netlify.com/drop</b> с компьютера<br>' +
+          '2. Перетащите туда этот index.html<br>' +
+          '3. Откройте выданную HTTPS-ссылку на iPhone в Safari<br><br>' +
+          'Или положите файл в GitHub Pages / Cloudflare Pages.<br>' +
+          'Без HTTPS FFmpeg.wasm на iPhone работать не будет.';
+        log('Небезопасный контекст: ' + location.href);
+        return;
+      }
+
+      const errors = [];
+
+      // Strategy 1: direct CDN URLs (no toBlobURL) — preferred when same-origin isolation not required
+      try {
+        log('Попытка 1: прямой CDN (без Blob URL)…');
+        const { FFmpeg } = await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
+        const ffmpeg = new FFmpeg();
+        ffmpeg.on('log', ({ message }) => { if (state.processing) log(message); });
+
+        const base = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm';
+        await ffmpeg.load({
+          coreURL: `${base}/ffmpeg-core.js`,
+          wasmURL: `${base}/ffmpeg-core.wasm`,
+        });
+
+        state.ffmpeg = ffmpeg;
+        state.ffmpegLoaded = true;
+        compatInfo.className = 'info';
+        compatInfo.textContent = 'FFmpeg загружен (прямой CDN). Готов. На iPhone берите короткие ролики — память ограничена.';
+        log('FFmpeg готов (direct CDN)');
+        updateStartButton();
+        return;
+      } catch (e1) {
+        errors.push('direct: ' + (e1.message || e1));
+        log('Попытка 1 не удалась: ' + (e1.message || e1));
+      }
+
+      // Strategy 2: toBlobURL (classic recommended path)
+      try {
+        log('Попытка 2: toBlobURL…');
+        const { FFmpeg } = await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
+        const { toBlobURL } = await import('https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js');
+        const ffmpeg = new FFmpeg();
+        ffmpeg.on('log', ({ message }) => { if (state.processing) log(message); });
+
+        const base = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm';
+        const coreURL = await toBlobURL(`${base}/ffmpeg-core.js`, 'text/javascript');
+        const wasmURL = await toBlobURL(`${base}/ffmpeg-core.wasm`, 'application/wasm');
+        await ffmpeg.load({ coreURL, wasmURL });
+
+        state.ffmpeg = ffmpeg;
+        state.ffmpegLoaded = true;
+        compatInfo.className = 'info';
+        compatInfo.textContent = 'FFmpeg загружен (Blob URL). Готов. На iPhone берите короткие ролики.';
+        log('FFmpeg готов (toBlobURL)');
+        updateStartButton();
+        return;
+      } catch (e2) {
+        errors.push('blob: ' + (e2.message || e2));
+        log('Попытка 2 не удалась: ' + (e2.message || e2));
+      }
+
+      // Strategy 3: UMD core-st style via unpkg (older single-thread path)
+      try {
+        log('Попытка 3: umd core…');
+        const { FFmpeg } = await import('https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js');
+        const ffmpeg = new FFmpeg();
+        const base = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
+        await ffmpeg.load({
+          coreURL: `${base}/ffmpeg-core.js`,
+          wasmURL: `${base}/ffmpeg-core.wasm`,
+        });
+        state.ffmpeg = ffmpeg;
+        state.ffmpegLoaded = true;
+        compatInfo.className = 'info';
+        compatInfo.textContent = 'FFmpeg загружен (UMD). Готов.';
+        log('FFmpeg готов (UMD)');
+        updateStartButton();
+        return;
+      } catch (e3) {
+        errors.push('umd: ' + (e3.message || e3));
+        log('Попытка 3 не удалась: ' + (e3.message || e3));
+      }
+
+      compatInfo.className = 'warn';
+      compatInfo.innerHTML =
+        '<strong>Не удалось загрузить FFmpeg.</strong><br>' +
+        'Ошибки: ' + errors.join(' | ') + '<br><br>' +
+        'Чаще всего причина — локальный файл. Откройте страницу по <b>HTTPS</b>:<br>' +
+        '• Netlify Drop: app.netlify.com/drop<br>' +
+        '• GitHub Pages<br>' +
+        '• любой другой статический хостинг';
+    }
+
+    // ---------- File handlers ----------
+    btnMainVideo.addEventListener('click', () => mainVideoInput.click());
+    btnBanner.addEventListener('click', () => bannerInput.click());
+
+    mainVideoInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        mainVideoInfo.textContent = 'Чтение метаданных…';
+        const meta = await getVideoMeta(file);
+        state.mainFile = file;
+        state.mainMeta = meta;
+        mainVideoInfo.innerHTML = `
+          <strong>${file.name}</strong><br>
+          Длительность: ${formatTime(meta.duration)} · ${meta.width}×${meta.height}<br>
+          Размер: ${formatBytes(file.size)}
+        `;
+        updateEstimate();
+        updateStartButton();
+      } catch (err) {
+        mainVideoInfo.textContent = 'Ошибка: ' + err.message;
+        state.mainFile = null;
+        state.mainMeta = null;
+      }
+    });
+
+    bannerInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        bannerInfo.textContent = 'Чтение метаданных…';
+        const meta = await getVideoMeta(file);
+        state.bannerFile = file;
+        state.bannerMeta = meta;
+        bannerInfo.innerHTML = `
+          <strong>${file.name}</strong><br>
+          Длительность: ${formatTime(meta.duration)} · ${meta.width}×${meta.height}<br>
+          Размер: ${formatBytes(file.size)}
+        `;
+        // Preview (no chroma in browser preview — just original)
+        try {
+          const url = URL.createObjectURL(file);
+          bannerPreview.src = url;
+          bannerPreviewWrap.style.display = 'flex';
+          bannerPreview.play().catch(() => {});
+        } catch (_) {}
+        updateStartButton();
+      } catch (err) {
+        bannerInfo.textContent = 'Ошибка: ' + err.message;
+        state.bannerFile = null;
+        state.bannerMeta = null;
+      }
+    });
+
+    function updateEstimate() {
+      if (!state.mainMeta) {
+        estimateInfo.textContent = 'Загрузите основное видео';
+        return;
+      }
+      const dur = state.mainMeta.duration;
+      const count = Math.ceil(dur / FRAGMENT_SEC);
+      const bannerDur = state.bannerMeta ? state.bannerMeta.duration : 0;
+      const outDur = FRAGMENT_SEC + bannerDur;
+      estimateInfo.innerHTML = `
+        Фрагментов: <strong>${count}</strong><br>
+        Длина каждого (примерно): ${formatTime(outDur)} (120 с + баннер)<br>
+        Рекомендация: на iPhone 13 лучше видео до 5–8 минут и не выше 1080p.
+      `;
+    }
+
+    function updateStartButton() {
+      btnStart.disabled = !(state.mainFile && state.bannerFile && state.ffmpegLoaded && !state.processing);
+    }
+
+    // ---------- Processing ----------
+    btnStop.addEventListener('click', () => {
+      state.stopRequested = true;
+      log('Остановка запрошена…');
+    });
+
+    btnStart.addEventListener('click', () => startProcessing());
+
+    async function startProcessing() {
+      if (!state.ffmpegLoaded || !state.mainFile || !state.bannerFile) return;
+
+      state.processing = true;
+      state.stopRequested = false;
+      state.results = [];
+      updateStartButton();
+      progressSection.style.display = 'block';
+      resultsSection.style.display = 'none';
+      resultsList.innerHTML = '';
+      btnDownloadAll.style.display = 'none';
+      logBox.textContent = '';
+      progressBar.style.width = '0%';
+
+      const ffmpeg = state.ffmpeg;
+      const mainDur = state.mainMeta.duration;
+      const fragmentCount = Math.ceil(mainDur / FRAGMENT_SEC);
+      const similarity = parseFloat(ckSimilarity.value);
+      const blend = parseFloat(ckBlend.value);
+
+      try {
+        // Write files once
+        progressStatus.textContent = 'Запись файлов в память FFmpeg…';
+        log('Запись основного видео…');
+        await ffmpeg.writeFile('main.mp4', await fetchFileSafe(state.mainFile));
+        log('Запись баннера…');
+        await ffmpeg.writeFile('banner.mp4', await fetchFileSafe(state.bannerFile));
+
+        // Pre-process banner: chromakey → transparent WebM/PNG sequence is heavy.
+        // We apply chromakey at overlay time for each fragment to keep memory lower.
+        // For better quality we first create a chromakeyed overlay clip once.
+
+        progressStatus.textContent = 'Подготовка баннера (Chroma Key)…';
+        log('Chroma Key баннера…');
+
+        // Convert banner to yuva420p with chromakey, keep original size
+        // Output as mov with png-like alpha via qtrle or as webm with alpha if supported.
+        // Most reliable on mobile: produce a short overlay with alpha as ProRes/qtrle or use filter at concat time.
+        // Practical approach: create chromakeyed PNG-less overlay as video with colorkey + format=yuva420p
+        // and use overlay filter later. For compatibility we encode banner once to a temporary with alpha.
+
+        try {
+          await ffmpeg.exec([
+            '-i', 'banner.mp4',
+            '-vf', `chromakey=0x00FF00:${similarity}:${blend},format=yuva420p`,
+            '-c:v', 'libvpx-vp9',
+            '-pix_fmt', 'yuva420p',
+            '-auto-alt-ref', '0',
+            '-an',
+            '-y', 'banner_ck.webm'
+          ]);
+          log('Баннер с прозрачностью готов (webm+alpha)');
+        } catch (e) {
+          log('VP9 alpha не удался, пробуем без предварительного CK: ' + e.message);
+          // fallback: apply chromakey live in overlay
+        }
+
+        const hasCkBanner = await fileExists(ffmpeg, 'banner_ck.webm');
+
+        for (let i = 0; i < fragmentCount; i++) {
+          if (state.stopRequested) {
+            log('Обработка остановлена пользователем');
+            break;
+          }
+
+          const startSec = i * FRAGMENT_SEC;
+          const endSec = Math.min((i + 1) * FRAGMENT_SEC, mainDur);
+          const partDur = endSec - startSec;
+          const partNum = i + 1;
+
+          progressStatus.textContent = `Обработка: ${partNum} из ${fragmentCount}`;
+          progressDetail.textContent = `Фрагмент ${partNum}: нарезка + вставка баннера`;
+          progressBar.style.width = `${((i) / fragmentCount) * 100}%`;
+          log(`--- Фрагмент ${partNum}/${fragmentCount} (${formatTime(startSec)}–${formatTime(endSec)}) ---`);
+
+          const outName = `clip_${String(partNum).padStart(2, '0')}.mp4`;
+
+          try {
+            // Strategy:
+            // 1) Extract first 60s of main (or less if part shorter)
+            // 2) Extract remaining of main after 60s
+            // 3) Overlay chromakeyed banner on a still/mid frame or pure insert between parts
+            // According to spec: play main 0-60, then banner (with CK over main frame), then main 60-end.
+            // True insert means timeline: main_a + banner_overlay + main_b
+            // Banner is overlaid centered on the last frame of main_a or on black — spec says "поверх основного видео по центру".
+            // We take last frame of first half as background for banner duration, or simply put banner centered on a freeze of the cut point.
+
+            // Cleaner physical insert:
+            // - partA: main [start .. start+60] (or whole if shorter)
+            // - partB: banner with chromakey overlaid on freeze of cut frame (or black)
+            // - partC: main [start+60 .. end]
+            // Then concat.
+
+            const cutPoint = Math.min(INSERT_AT_SEC, partDur);
+            const hasSecondHalf = partDur > INSERT_AT_SEC;
+
+            // Extract partA
+            await ffmpeg.exec([
+              '-ss', String(startSec),
+              '-i', 'main.mp4',
+              '-t', String(cutPoint),
+              '-c', 'copy',
+              '-y', 'partA.mp4'
+            ]);
+
+            if (hasSecondHalf) {
+              await ffmpeg.exec([
+                '-ss', String(startSec + INSERT_AT_SEC),
+                '-i', 'main.mp4',
+                '-t', String(partDur - INSERT_AT_SEC),
+                '-c', 'copy',
+                '-y', 'partC.mp4'
+              ]);
+            }
+
+            // Freeze frame at cut for banner background
+            await ffmpeg.exec([
+              '-ss', String(startSec + cutPoint - 0.04),
+              '-i', 'main.mp4',
+              '-frames:v', '1',
+              '-y', 'freeze.png'
+            ]);
+
+            // Build banner segment: freeze + overlay chromakey banner, centered, original size
+            const bannerDur = state.bannerMeta.duration;
+            const mainW = state.mainMeta.width;
+            const mainH = state.mainMeta.height;
+            const banW = state.bannerMeta.width;
+            const banH = state.bannerMeta.height;
+
+            // Scale freeze to main size, overlay banner centered without scaling banner
+            const overlayFilter = hasCkBanner
+              ? `[0:v]scale=${mainW}:${mainH},setsar=1[bg];[1:v][bg]scale2ref=w=iw:h=ih[ban][bg2];[bg2][ban]overlay=(W-w)/2:(H-h)/2:format=auto`
+              : `[0:v]scale=${mainW}:${mainH},setsar=1[bg];[1:v]chromakey=0x00FF00:${similarity}:${blend},format=yuva420p[ban];[bg][ban]overlay=(W-w)/2:(H-h)/2:format=auto`;
+
+            const bannerInputFile = hasCkBanner ? 'banner_ck.webm' : 'banner.mp4';
+
+            // Create looping freeze video of banner duration, then overlay
+            await ffmpeg.exec([
+              '-loop', '1',
+              '-i', 'freeze.png',
+              '-i', bannerInputFile,
+              '-filter_complex', `[0:v]scale=${mainW}:${mainH},setsar=1,format=yuv420p[bg];` +
+                (hasCkBanner
+                  ? `[1:v]format=yuva420p[ban];[bg][ban]overlay=(W-w)/2:(H-h)/2:shortest=1[v]`
+                  : `[1:v]chromakey=0x00FF00:${similarity}:${blend},format=yuva420p[ban];[bg][ban]overlay=(W-w)/2:(H-h)/2:shortest=1[v]`),
+              '-map', '[v]',
+              '-map', '1:a?',
+              '-c:v', 'libx264',
+              '-preset', 'ultrafast',
+              '-crf', '23',
+              '-c:a', 'aac',
+              '-b:a', '128k',
+              '-t', String(bannerDur),
+              '-pix_fmt', 'yuv420p',
+              '-y', 'partB.mp4'
+            ]);
+
+            // Concat list
+            let concatList = "file 'partA.mp4'\nfile 'partB.mp4'\n";
+            if (hasSecondHalf) concatList += "file 'partC.mp4'\n";
+            await ffmpeg.writeFile('concat.txt', new TextEncoder().encode(concatList));
+
+            await ffmpeg.exec([
+              '-f', 'concat',
+              '-safe', '0',
+              '-i', 'concat.txt',
+              '-c:v', 'libx264',
+              '-preset', 'ultrafast',
+              '-crf', '23',
+              '-c:a', 'aac',
+              '-b:a', '128k',
+              '-pix_fmt', 'yuv420p',
+              '-movflags', '+faststart',
+              '-y', outName
+            ]);
+
+            const data = await ffmpeg.readFile(outName);
+            const blob = new Blob([data.buffer], { type: 'video/mp4' });
+            state.results.push({
+              name: outName,
+              blob,
+              size: blob.size,
+              index: partNum,
+              duration: partDur + bannerDur,
+            });
+
+            log(`Готово: ${outName} (${formatBytes(blob.size)})`);
+
+            // Cleanup intermediate files to free memory
+            for (const f of ['partA.mp4', 'partB.mp4', 'partC.mp4', 'freeze.png', 'concat.txt', outName]) {
+              try { await ffmpeg.deleteFile(f); } catch (_) {}
+            }
+          } catch (fragErr) {
+            log(`Ошибка фрагмента ${partNum}: ${fragErr.message || fragErr}`);
+            // continue to next if possible
+          }
+
+          progressBar.style.width = `${(partNum / fragmentCount) * 100}%`;
+          // Yield to UI
+          await new Promise(r => setTimeout(r, 50));
+        }
+
+        // Final cleanup of source files
+        try { await ffmpeg.deleteFile('main.mp4'); } catch (_) {}
+        try { await ffmpeg.deleteFile('banner.mp4'); } catch (_) {}
+        try { await ffmpeg.deleteFile('banner_ck.webm'); } catch (_) {}
+
+        progressStatus.textContent = state.stopRequested ? 'Остановлено' : 'Готово';
+        progressDetail.textContent = `Создано файлов: ${state.results.length}`;
+        progressBar.style.width = '100%';
+        showResults();
+      } catch (err) {
+        log('Критическая ошибка: ' + (err.message || err));
+        progressStatus.textContent = 'Ошибка';
+        progressDetail.textContent = err.message || String(err);
+        compatInfo.className = 'warn';
+        compatInfo.textContent = 'Обработка прервалась. На iPhone часто не хватает памяти на длинных роликах. Попробуйте более короткое видео или меньшее разрешение.';
+      } finally {
+        state.processing = false;
+        updateStartButton();
+      }
+    }
+
+    async function fileExists(ffmpeg, name) {
+      try {
+        const list = await ffmpeg.listDir('/');
+        return list.some(e => e.name === name);
+      } catch {
+        return false;
+      }
+    }
+
+    async function fetchFileSafe(file) {
+      // Avoid "The operation is insecure" by reading via FileReader / arrayBuffer
+      if (file.arrayBuffer) {
+        return new Uint8Array(await file.arrayBuffer());
+      }
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(new Uint8Array(reader.result));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    function showResults() {
+      resultsSection.style.display = 'block';
+      resultsList.innerHTML = '';
+      if (!state.results.length) {
+        resultsList.innerHTML = '<div class="file-info">Нет готовых файлов</div>';
+        return;
+      }
+      state.results.forEach((r, idx) => {
+        const div = document.createElement('div');
+        div.className = 'result-item';
+        div.innerHTML = `
+          <strong>Часть ${r.index}</strong>
+          <div class="meta">${formatTime(r.duration)} · ${formatBytes(r.size)}</div>
+        `;
+        const row = document.createElement('div');
+        row.className = 'row';
+
+        const btnPrev = document.createElement('button');
+        btnPrev.className = 'btn btn-secondary btn-sm';
+        btnPrev.textContent = 'Предпросмотр';
+        btnPrev.type = 'button';
+        btnPrev.onclick = () => {
+          const url = URL.createObjectURL(r.blob);
+          const w = window.open(url, '_blank');
+          if (!w) {
+            // fallback: create video element
+            const v = document.createElement('video');
+            v.src = url;
+            v.controls = true;
+            v.playsInline = true;
+            v.style.width = '100%';
+            v.style.marginTop = '8px';
+            div.appendChild(v);
+          }
+        };
+
+        const btnDl = document.createElement('button');
+        btnDl.className = 'btn btn-primary btn-sm';
+        btnDl.textContent = 'Скачать';
+        btnDl.type = 'button';
+        btnDl.onclick = () => downloadBlob(r.blob, r.name);
+
+        row.appendChild(btnPrev);
+        row.appendChild(btnDl);
+        div.appendChild(row);
+        resultsList.appendChild(div);
+      });
+
+      btnDownloadAll.style.display = 'flex';
+      btnDownloadAll.onclick = async () => {
+        for (const r of state.results) {
+          downloadBlob(r.blob, r.name);
+          await new Promise(res => setTimeout(res, 800));
+        }
+      };
+    }
+
+    // ---------- Init ----------
+    loadFFmpeg();
+  </script>
+</body>
+</html>
